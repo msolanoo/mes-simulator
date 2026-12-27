@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Environments and secrets
+.venv/
+venv/
+.env
+
+# Simulator output, rebuilt by running it
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.db.new
+/replay.html
+
+# Editors and operating systems
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

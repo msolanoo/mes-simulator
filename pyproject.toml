@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fabsim"
+version = "0.1.0"
+description = "Open-source MES (manufacturing execution system) simulator for a fictional semiconductor fab, written in Python"
+readme = "README.md"
+keywords = ["mes", "manufacturing-execution-system", "semiconductor", "manufacturing", "discrete-event-simulation", "simulator", "simpy", "sqlite"]
+authors = [{ name = "Mario Solano" }]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["simpy>=4"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["fabsim"]
+
+[tool.setuptools.package-data]
+fabsim = ["schema.sql", "replay.html", "panel.html"]

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Factory control panel</title>
+<style>
+:root{--bg:#f6f7f8;--card:#fff;--ink:#1d2329;--dim:#5c6670;--line:#d5dade;--go:#1767b3;--bad:#b3261e;--good:#2e7d32;--ok:#9db8d2}
+@media(prefers-color-scheme:dark){:root{--bg:#14181c;--card:#1e2429;--ink:#e9edf0;--dim:#a3adb6;--line:#38414a;--go:#4a94dc;--bad:#f28b82;--good:#81c995;--ok:#4d6780}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;padding:20px;align-items:start}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+h1{font-size:22px;margin:0 0 12px}h2{font-size:16px;margin:22px 0 8px}
+form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}form h2:first-child{margin-top:0}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:9px 0}label small{display:block;color:var(--dim)}
+input[type=number],select{width:120px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--go);flex:none}
+.presets{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+#go{width:100%;margin-top:14px;padding:11px;background:#1767b3;border-color:#1767b3;color:#fff;font-weight:600}#go:disabled{opacity:.6}
+#plan{background:var(--bg);border-radius:6px;padding:8px 10px;margin:10px 0}#msg{color:var(--bad);margin:8px 0 0}
+.nums{display:flex;flex-wrap:wrap;gap:10px 34px}.nums div{color:var(--dim)}.nums b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--dim);font-weight:500}
+.scroll{overflow-x:auto}.miss{color:var(--bad);font-weight:600}.met{color:var(--good)}
+svg{width:100%;height:150px;display:block}iframe{width:100%;height:960px;border:1px solid var(--line);border-radius:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 5px -1px 12px}.dim{color:var(--dim)}
+</style>
+<main><form id="f">
+<h2>Quick setups</h2><div class="presets" id="presets"></div>
+<h2>Run</h2>
+<label>Days to run, 24/7 <input type="number" name="days" step="1"></label>
+<label><span>Luck number<small>Same number, same events</small></span><input type="number" name="seed" step="1"></label>
+<h2>Market demand, units per quarter</h2><div id="demand"></div>
+<h2>Layers in each product</h2><div id="layers"></div>
+<label>Extra lots for scrap, % <input type="number" name="extra_starts_percent" step="0.5"></label>
+<label>Protect a product <select name="priority_product"><option value="">None</option></select></label>
+<div id="plan" aria-live="polite"></div>
+<h2>Tools working in parallel</h2><div id="tools"></div>
+<h2>People</h2>
+<label>Shifts and people <input type="checkbox" name="people_needed"></label>
+<label>Day shift people <input type="number" name="day_people" step="1"></label>
+<label>Night shift people <input type="number" name="night_people" step="1"></label>
+<h2>Trouble</h2>
+<label>Tool breakdowns <select name="breakdowns"><option value="off">Off</option><option value="normal">Normal</option><option value="double">Twice as often</option></select></label>
+<label><span>Preventive maintenance<small id="pm"></small></span><input type="checkbox" name="maintenance"></label>
+<label>Failed checks, holds and rework <input type="checkbox" name="failed_checks"></label>
+<label><span>Timers between steps<small>Clean to deposit 4 h, coat to expose 3 h, or repeat the step before</small></span><input type="checkbox" name="queue_limits"></label>
+<label><span>Timers about to run out go first<small>Then hot lots, the protected product, the earliest due</small></span><input type="checkbox" name="timers_first"></label>
+<label>Hot lots <input type="checkbox" name="hot_lots"></label>
+<button id="go">Run the factory</button><p id="msg" role="alert"></p>
+</form>
+<div><h1>Factory control panel</h1><div id="out"><p class="dim">Choose your settings, then press Run the factory. A quarter takes several seconds, a full year up to a minute.</p></div></div></main>
+<script>
+const $=i=>document.getElementById(i),F=$("f").elements,h=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p)a=="class"?e.className=p[a]:e[a]=p[a];e.append(...k);return e};
+const n=(x,d=0)=>x==null?"–":x.toLocaleString("en-US",{maximumFractionDigits:d}),pct=x=>x==null?"–":n(x,1)+"%",money=x=>"$"+n(x);
+let D;const PRE={
+"Normal":{},
+"Perfect factory":{people_needed:false,breakdowns:"off",maintenance:false,failed_checks:false,queue_limits:false},
+"Skeleton crew":{day_people:20,night_people:12},
+"One exposure tool fewer":{tools:{Exposure:9}},
+"Everything breaks":{breakdowns:"double"},
+"Holiday rush":{demand:1.15}};
+const many=k=>k=="demand"||k=="tools"||k=="layers";
+function read(){const s={};for(const k in D.defaults){if(many(k)){s[k]={};for(const x in D.defaults[k])s[k][x]=F[k+"_"+x].valueAsNumber}else{const e=F[k];s[k]=e.type=="checkbox"?e.checked:e.type=="number"?e.valueAsNumber:e.value}}return s}
+function fill(s){for(const k in s)if(many(k))for(const x in s[k])F[k+"_"+x].value=s[k][x];else if(F[k].type=="checkbox")F[k].checked=s[k];else F[k].value=s[k];plan()}
+function plan(){const s=read();let t=0,starts=0;const L={};for(const p in D.products){const B=D.products[p].by_layers[s.layers[p]];$("size_"+p).textContent=B?`${B.steps} steps`:`Choose 1 to ${D.max_layers}`;const x=Math.ceil(+(s.demand[p]/D.products[p].units_per_lot*(1+s.extra_starts_percent/100)).toFixed(6))/D.quarter_days;t+=x;starts+=x*(B?B.steps-1:NaN);for(const g in s.tools)L[g]=(L[g]||0)+x*(B?B.minutes[g]:NaN)/1440/s.tools[g]}
+ const H=D.shift_hours,crew=s.people_needed?{people:starts*D.load_min/60/(H.Day*s.day_people+H.Night*s.night_people)}:{},E=Object.entries(L).sort((a,b)=>b[1]-a[1]),[g,b]=E[0],over=[...E,...Object.entries(crew)].filter(e=>e[1]>.85);
+ $("plan").textContent=isFinite(t)&&isFinite(b)?`This demand needs ${n(t,1)} new lots every day.`+(t>D.max_starts?` The most you can set is ${D.max_starts}.`:` The busiest tools are ${g.toLowerCase()}, needed ${n(b*100)}% of the day before any trouble.`+(over.length?" Expect long lines above about 85%"+(over.length>1||over[0][0]=="people"?`: ${over.map(([g,b])=>`${g.toLowerCase()} ${n(b*100)}%`).join(", ")}`:"")+". Add tools or people, or cut layers or demand.":"")):"Fill in every demand, layer and tool box.";
+ F.day_people.disabled=F.night_people.disabled=!s.people_needed}
+function chart(S){const P=S.by_period,m=Math.max(1,...P.map(p=>p.shipped)),w=1000/P.length,ns="http://www.w3.org/2000/svg",g=document.createElementNS(ns,"svg");g.setAttribute("viewBox","0 0 1000 150");g.setAttribute("preserveAspectRatio","none");g.setAttribute("role","img");g.setAttribute("aria-label","Lots shipped on time and late over time");
+ P.forEach((p,i)=>{const G=document.createElementNS(ns,"g"),T=document.createElementNS(ns,"title");T.textContent=`From day ${p.from_day}: ${p.shipped} shipped, ${p.late} late`;G.append(T);let y=150;for(const [v,c] of [[p.shipped-p.late,"--ok"],[p.late,"--bad"]]){const H=v/m*145,r=document.createElementNS(ns,"rect");y-=H;for(const [a,b] of Object.entries({x:i*w+w*.1,y,width:w*.8,height:H}))r.setAttribute(a,b);r.style.fill=`var(${c})`;G.append(r)}g.append(G)});return g}
+function show({summary:S,quarters:Q}){
+ const big=(b,t)=>h("div",{},h("b",{textContent:b}),t),o=$("out");
+ const missed=Q.flatMap(q=>q.products.filter(x=>x.met===false).map(x=>[q.quarter,x])).sort((a,b)=>b[1].value_short-a[1].value_short);
+ const row=(q,x,first)=>h("tr",{},h("td",{textContent:first?`Quarter ${q.quarter}`:""}),h("td",{style:"text-align:left",textContent:x.product}),h("td",{textContent:n(x.scheduled_units)}),h("td",{textContent:n(x.shipped_units)}),h("td",{textContent:pct(x.percent)}),h("td",{class:x.met===false?"miss":x.met?"met":"",textContent:x.met==null?"Nothing due":x.met?"Met":`Missed by ${n(x.units_short)}`}),h("td",{textContent:x.value_short?money(x.value_short):""}));
+ const body=h("tbody");for(const q of Q){q.products.forEach((x,i)=>body.append(row(q,x,!i)));body.append(h("tr",{style:"font-weight:600"},h("td"),h("td",{style:"text-align:left",textContent:"Whole factory"}),h("td",{textContent:"Volume"}),h("td",{textContent:pct(q.volume_percent)}),h("td",{textContent:"Line items on schedule"}),h("td",{textContent:pct(q.line_items_on_schedule_percent)}),h("td")))}
+ const v=Q.every(q=>q.volume_percent==null||q.volume_percent>=100),w=S.hours_ready_tools_waited_for_people;
+ o.replaceChildren(
+ h("p",{style:"font-size:17px",textContent:missed.length?`${v?"Total volume was met every quarter, but individual products were not. ":""}Biggest miss: ${missed[0][1].product} in quarter ${missed[0][0]}, ${n(missed[0][1].units_short)} units short, worth ${money(missed[0][1].value_short)}.`:"Every product met its schedule."}),
+ h("div",{class:"nums"},big(n(S.shipped),"lots shipped"),big(pct(S.late_percent),"of lots late"),big(n(S.average_days_to_finish.normal,1),"days to finish"),big(n(S.still_in_factory),"still in the factory"),big(n(S.scrapped),"scrapped"),big(n(S.breakdowns),"breakdowns"),big(n(S.maintenance_done),"maintenance stops"),big(n(w.day+w.night+w.shift_changes),"hours waiting for people")),
+ h("h2",{textContent:"Delivery against market demand"}),h("p",{class:"dim",textContent:"Volume adds up every unit. Line items on schedule is the share of products that shipped at least their schedule, so one missed product shows even when volume looks fine."}),
+ h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},...["Period","Product","Scheduled","Shipped","Percent","Result","Value short"].map((t,i)=>h("th",{textContent:t,style:i==1?"text-align:left":""})))),body)),
+ h("h2",{textContent:"How each product did"}),h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},...["Product","Steps","Days to finish","Late","Shipped","Scrapped"].map(t=>h("th",{textContent:t})))),h("tbody",{},...S.by_product.map(p=>h("tr",{},...[p.product,n(p.steps),n(p.average_days_to_finish,1),pct(p.late_percent),n(p.shipped),n(p.scrapped)].map(t=>h("td",{textContent:t}))))))),
+ h("h2",{textContent:`Lots shipped each ${S.period}`}),chart(S),h("p",{class:"key dim"},h("i",{style:"background:var(--ok)"}),"On time",h("i",{style:"background:var(--bad)"}),"Late"),
+ h("h2",{textContent:"Watch it run"}),h("iframe",{src:"/replay?"+Date.now(),title:"Factory replay"}))}
+const post=async(u,b)=>{const r=await fetch(u,b&&{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw Error(j.error);return j};
+$("f").onsubmit=async e=>{e.preventDefault();$("msg").textContent="";$("go").disabled=true;$("go").textContent="Running…";try{show(await post("/run",read()))}catch(x){$("msg").textContent=x.message=="Failed to fetch"?"The panel has stopped. Start it again, then reload this page.":x.message}$("go").disabled=false;$("go").textContent="Run the factory"};
+$("f").oninput=plan;
+(async()=>{D=await post("/facts");if(!D.max_layers){$("msg").textContent="The simulator was updated while this panel was open. Close the panel window, start it again, then reload this page.";$("go").disabled=true;return}PRE["Small factory"]=D.small;$("pm").textContent=`Every ${D.pm.every_days} days, ${D.pm.hours} hour a tool`;for(const p in D.products){const P=D.products[p];$("demand").append(h("label",{},h("span",{},p,h("small",{textContent:`$${P.price} a unit, ${n(P.units_per_lot)} units a lot`})),h("input",{type:"number",name:"demand_"+p,min:0,step:1})));F.priority_product.append(h("option",{value:p,textContent:p}));$("layers").append(h("label",{},h("span",{},p,h("small",{id:"size_"+p})),h("input",{type:"number",name:"layers_"+p,min:1,max:D.max_layers,step:1,required:true})))}
+ for(const g in D.defaults.tools)$("tools").append(h("label",{},g,h("input",{type:"number",name:"tools_"+g,min:1,max:D.max_tools,step:1,required:true})));
+ for(const k in D.limits)[F[k].min,F[k].max]=D.limits[k];F.extra_starts_percent.required=F.days.required=F.seed.required=true;
+ for(const k in PRE)$("presets").append(h("button",{type:"button",textContent:k,onclick(){const s={...D.defaults,...PRE[k],tools:{...D.defaults.tools,...PRE[k].tools},days:F.days.value,seed:F.seed.value};if(typeof s.demand=="number"){const x=s.demand;s.demand=Object.fromEntries(Object.entries(D.defaults.demand).map(([p,u])=>[p,Math.round(u*x)]))}fill(s)}}));
+ fill(D.defaults);try{const r=await post("/results"),s=r.summary.settings;fill({...s,days:s.days??91});show(r)}catch{}})();
+</script></html>

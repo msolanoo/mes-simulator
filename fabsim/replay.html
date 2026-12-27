@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Factory replay</title>
+<style>
+:root{--bg:#f6f7f8;--card:#fff;--ink:#1d2329;--dim:#5c6670;--line:#d5dade;--wait:#66717c;--run:#1767b3;--stuck:#b3261e;--hold:#8a3ea8;--late:#e08a00;--people:#00796b}
+@media(prefers-color-scheme:dark){:root{--bg:#14181c;--card:#1e2429;--ink:#e9edf0;--dim:#a3adb6;--line:#38414a}}
+*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:12px}
+#clock{font-size:26px;font-weight:600;min-width:190px;font-variant-numeric:tabular-nums}
+button,select{font:inherit;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+#seek{flex:1;min-width:200px}.key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin:0 5px -2px 0}
+.key span{color:var(--dim)}#wrap{overflow-x:auto}#floor{position:relative;min-width:900px}
+.grid{display:grid;grid-template-columns:58px repeat(9,1fr);gap:8px;margin-bottom:8px}
+.cell,.tool{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.label{font-weight:600;padding-top:6px}.label small{display:block;color:var(--dim);font-weight:400}.cell{height:98px;font-size:clamp(10.5px,1.05vw,12px);padding:6px;white-space:nowrap;overflow:hidden}.cell{position:relative}.cell b{position:absolute;right:8px;bottom:2px;font-size:11px}.cell small{color:var(--dim);display:block}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;margin-bottom:12px;font-size:12px}
+.tool{padding:6px;overflow:hidden}.tool b{display:block;font-weight:600;font-size:11px;white-space:nowrap}.tool.down{background:var(--stuck);color:#fff;border-color:var(--stuck)}.tool.pm{background:var(--hold);color:#fff;border-color:var(--hold)}.tool.run{border-color:var(--run)}.tool.needs{background:var(--people);color:#fff;border-color:var(--people)}
+#crew{padding:5px 14px;border-radius:16px;background:#ffe9a8;color:#3d2f00;font-weight:600}#crew.night{background:#2b3a67;color:#fff}#crew.change{background:var(--people);color:#fff}
+.lot{position:absolute;left:0;top:0;width:24px;height:19px;border-radius:4px;color:#fff;font:600 11px/19px system-ui;text-align:center;background:var(--wait);transition:transform .3s}
+.lot.running{background:var(--run)}.lot.stuck{background:var(--stuck)}.lot.people{background:var(--people)}.lot.hold{background:var(--hold)}.lot.late{box-shadow:0 0 0 3px var(--late)}
+#feed{margin:0;padding:0;list-style:none;min-height:150px}#feed time{color:var(--dim);display:inline-block;width:124px}
+h2{font-size:14px;margin:14px 0 6px}@media(prefers-reduced-motion:reduce){.lot{transition:none}}
+</style>
+<div class="row"><div id="clock"></div><div id="crew"></div><button id="play">Pause</button>
+<label>Speed <select id="speed"><option value=".5">Slow</option><option value="1.5" selected>Normal</option><option value="6">Fast</option><option value="24">1 day a second</option><option value="168">1 week a second</option></select></label>
+<input id="seek" type="range" min="0" step="0.05" value="0" aria-label="Time in the run"></div>
+<div class="row"><strong id="stats"></strong><span id="names" style="color:var(--dim)"></span></div>
+<div class="row key"><span><i style="background:var(--wait)"></i>Waiting for a tool</span><span><i style="background:var(--people)"></i>Tool ready, nobody free</span><span><i style="background:var(--run)"></i>Running</span><span><i style="background:var(--stuck)"></i>Tool down, lot stuck</span><span><i style="background:var(--hold)"></i>On hold, or tool in maintenance</span><span><i style="box-shadow:0 0 0 3px var(--late)"></i>Past its due date</span></div>
+<div id="wrap"><div class="tools" id="tools"></div><div id="floor"></div></div>
+<h2>What just went wrong</h2><ul id="feed"></ul>
+<script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),el=(p,c,t)=>{const e=document.createElement("div");e.className=c;if(t)e.textContent=t;p.append(e);return e};
+const num=n=>String(+n.split("-")[1]),lotName={},cells={},chips={},toolEl={};
+const cellOf={},rowEl={},rowP={};
+D.steps.forEach(([id,name,g,layer,p])=>{const base=name.split(",")[0],r=layer||0,k=r+base;if(!rowEl[r]){rowEl[r]=el($("floor"),"grid");rowP[r]=[el(rowEl[r],"label",layer?"Layer "+layer:"Finish"),new Set]}
+ rowP[r][1].add(p[0]);if(!cells[k]){const c=cells[k]=el(rowEl[r],"cell",base),m=document.createElement("small");m.textContent=g||"No tool";c.append(m)}cellOf[id]=k});
+for(const r in rowP){const m=document.createElement("small");m.textContent=[...rowP[r][1]].join(" ");rowP[r][0].append(m)}
+D.tools.forEach(([id,n])=>{const t=toolEl[id]=el($("tools"),"tool");const b=document.createElement("b");b.textContent=n;t.append(b,document.createElement("span"))});
+const tag={};D.lots.forEach(([id,n,,p])=>{lotName[id]="Lot "+num(n)+" ("+p+")";tag[id]=p[0]+num(n)});const W=D.lots.length>9999?48:D.lots.length>999?41:32,more={};Object.keys(cells).forEach(s=>{more[s]=document.createElement("b");cells[s].append(more[s])});
+if(D.end>240)$("speed").value=D.end>1500?"168":"24";
+let S,at=0,t=0,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches,last=0;
+const reset=()=>{S={crew:"",lots:{},tools:{},feed:[],done:0,late:0,scrap:0};at=0};reset();
+const due=Object.fromEntries(D.lots.map(l=>[l[0],l[2]])),first=Object.fromEntries(D.lots.map(l=>[l[0],l[4]])),stepName=Object.fromEntries(D.steps.map(s=>[s[0],s[1]])),toolName=Object.fromEntries(D.tools);
+const when=h=>`Day ${Math.floor(h/24)+1}, ${String(Math.floor(h%24)).padStart(2,"0")}:${String(Math.floor(h%1*60)).padStart(2,"0")}`;
+function apply([h,k,l,tool,step,d]){
+ if(k=="shift"){S.crew=d;return}
+ if(k=="pm_start"){S.tools[tool]=["pm"];return}
+ if(k=="pm_end"){delete S.tools[tool];return}
+ const L=S.lots[l]||(S.lots[l]={step:first[l],st:"waiting"}),say=m=>{S.feed.unshift([h,m]);S.feed.length=Math.min(S.feed.length,6)};
+ if(k=="queue"){L.step=step;L.st="waiting"}
+ else if(k=="needs_person"){L.st="people";S.tools[tool]=["needs",l]}
+ else if(k=="start"||k=="tool_up"){L.st="running";S.tools[tool]=["run",l];if(k=="tool_up")say(`${toolName[tool]} is repaired`)}
+ else if(k=="tool_down"){L.st="stuck";S.tools[tool]=["down",l];say(`${toolName[tool]} broke down with ${lotName[l]} on it`)}
+ else if(k=="finish"){L.st="waiting";delete S.tools[tool]}
+ else if(k=="hold"){L.st="hold";say(`${lotName[l]} failed "${stepName[step]}" and is on hold`)}
+ else if(k=="hold_end"){L.st="waiting";say(`${lotName[l]} is off hold: ${d}`)}
+ else if(k=="queue_limit"){for(const i in S.tools)if(S.tools[i][0]=="needs"&&S.tools[i][1]==l)delete S.tools[i];say(`${lotName[l]} waited too long and must repeat the step before`)}
+ else if(k=="complete"){delete S.lots[l];S.done++;if(h>due[l]){S.late++;say(`${lotName[l]} shipped ${(h-due[l]).toFixed(1)} hours late`)}}
+ else if(k=="scrap"){delete S.lots[l];S.scrap++;say(`${lotName[l]} was scrapped`)}
+}
+function draw(){
+ if(at&&D.events[at-1][0]>t)reset();
+ while(at<D.events.length&&D.events[at][0]<=t)apply(D.events[at++]);
+ const n={};let inside=0;
+ for(const id in chips)if(!S.lots[id]){chips[id].remove();delete chips[id]}
+ for(const id in S.lots){const L=S.lots[id];inside++;
+  const k=cellOf[L.step],i=n[k]=(n[k]??-1)+1,p=cells[k],per=Math.max(1,Math.floor((p.offsetWidth-12)/(W+5)));
+  if(i>=per*2){if(chips[id]){chips[id].remove();delete chips[id]}continue}
+  let c=chips[id];if(!c){c=chips[id]=el($("floor"),"lot",tag[id]);c.style.width=W+"px";c.title=lotName[id]}
+  c.className="lot "+L.st+(t>due[id]?" late":"");c.style.transform=`translate(${p.offsetLeft+8+i%per*(W+5)}px,${p.offsetTop+42+Math.floor(i/per)*24}px)`}
+ for(const s in more){const per=Math.max(1,Math.floor((cells[s].offsetWidth-12)/(W+5))),x=(n[s]??-1)+1-per*2;more[s].textContent=x>0?`+${x} more`:""}
+ for(const [id] of D.tools){const s=S.tools[id],e=toolEl[id];e.className="tool "+(s?s[0]:"");e.lastChild.textContent=s?s[0]=="pm"?"Maintenance":({down:"Down, ",needs:"No one for "}[s[0]]||"")+tag[s[1]]:"Idle"}
+ $("crew").textContent=S.crew;$("crew").hidden=!S.crew;$("crew").className=S.crew[0]=="N"?"night":S.crew[0]=="S"?"change":"";
+ $("clock").textContent=when(t);$("seek").value=t;
+ $("stats").textContent=`${inside} lots in the factory, ${S.done} shipped (${S.late} late), ${S.scrap} scrapped`;
+ $("feed").replaceChildren(...S.feed.map(([h,m])=>{const li=document.createElement("li"),b=document.createElement("time");b.textContent=when(h);li.append(b,m);return li}));
+ $("play").textContent=playing?"Pause":t>=D.end?"Play again":"Play"}
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(playing){t=Math.min(D.end,t+dt*$("speed").value);if(t>=D.end)playing=false;draw()}requestAnimationFrame(tick)}
+$("names").textContent="Letters are products, and beside each layer they show which products need it: "+[...new Set(D.lots.map(l=>l[3]))].sort().map(p=>p[0]+" "+p).join(", ");$("seek").max=D.end;$("seek").oninput=e=>{t=+e.target.value;draw()};
+$("play").onclick=()=>{if(!playing&&t>=D.end)t=0;playing=!playing;draw()};addEventListener("resize",draw);
+draw();requestAnimationFrame(tick);
+</script></html>
