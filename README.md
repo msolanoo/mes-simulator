@@ -2,6 +2,8 @@
 
 An open-source MES (manufacturing execution system) simulator for a fictional semiconductor fab, written in Python. It simulates the factory and writes every event of a run to a SQLite database, much like the records an MES keeps. It is not an MES you can run a real factory with: it makes the kind of data that one would hold.
 
+**[Watch a recorded run in your browser](https://msolanoo.github.io/mes-simulator/)**, with nothing to install.
+
 It is for anyone who wants realistic-looking factory data without a real factory: to practise SQL, test a dashboard, or see how a factory reacts when you change it.
 
 **Everything in it is fictional.** The products, tools, routes, times, prices and failure rates are made up, and none of them describe a real factory.
