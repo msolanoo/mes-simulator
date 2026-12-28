@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Ask Claude: a simulated conversation about a made-up chip factory</title>
+<meta name="description" content="A simulated conversation: Claude answers questions about a fictional semiconductor factory through an MCP server. Pick a question and see which tools it used.">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f8;--card:#fff;--ink:#1d2329;--dim:#5c6670;--line:#d5dade;--wait:#66717c;--run:#1767b3;--stuck:#b3261e;--hold:#8a3ea8;--late:#e08a00;--people:#00796b}
+@media(prefers-color-scheme:dark){:root{--bg:#14181c;--card:#1e2429;--ink:#e9edf0;--dim:#a3adb6;--line:#38414a}}
+*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+button,select{font:inherit;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+h1{font-size:26px;line-height:1.2;margin:4px 0 8px}h2{font-size:17px;margin:26px 0 8px}
+header p,.about p{max-width:72ch;font-size:15px}
+a{color:var(--run)}@media(prefers-color-scheme:dark){a{color:#7db8ee}}
+.fiction{border-left:4px solid var(--late);padding:2px 0 2px 12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+nav a{padding:9px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);text-decoration:none}
+nav a[aria-current]{background:var(--run);border-color:var(--run);color:#fff;font-weight:600}
+footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim)}
+main{max-width:760px;font-size:15px}
+article{margin:0 0 26px;scroll-margin-top:12px}[hidden]{display:none!important}
+.ask{width:fit-content;max-width:88%;margin:0 0 12px auto;padding:9px 14px;border-radius:14px 14px 4px 14px;background:var(--run);color:#fff;font-size:15px;font-weight:600;outline:0}
+.steps{list-style:none;margin:0 0 10px;padding:0;color:var(--dim);font-size:14px}
+.steps summary{cursor:pointer;padding:5px 0}.steps code{font-size:12px;padding:1px 6px;border:1px solid var(--line);border-radius:4px;white-space:nowrap}
+pre{margin:4px 0 10px;padding:10px 12px;max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer{padding:2px 16px;background:var(--card);border:1px solid var(--line);border-radius:4px 14px 14px 14px}
+.answer ul{padding-left:20px}.answer li{margin:5px 0}.tip{color:var(--dim)}.busy{color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:600;font-size:13px}
+#more h2{font-size:15px;margin:0 0 8px}#list{display:flex;flex-wrap:wrap;gap:8px}#list button,#again{text-align:left;cursor:pointer;padding:10px 14px}
+#list button:hover,#again:hover{border-color:var(--run)}:focus-visible{outline:3px solid var(--late);outline-offset:2px}
+@media(max-width:700px){body{padding:12px 14px}#list button,#again{width:100%;min-height:44px}.steps summary{padding:9px 0}}
+</style>
+<header><h1>Ask Claude about the factory</h1>
+<p>Claude answers questions about the factory through an MCP server, which gives an AI agent tools for looking up the factory’s data. Pick a question to see which tools Claude used and what it answered. Open a tool to see the data it got back.</p>
+<p class="fiction"><strong>This is a simulation.</strong> The factory and all its data are invented and describe no real one. The conversation is a recording: the answers were saved in advance, so nothing here is live and you can’t type your own question.</p>
+<nav aria-label="Pages"><a href="./">Big factory</a><a href="./small-factory.html">Small factory</a><a href="#" aria-current="page">Ask Claude</a></nav></header>
+<main><div id="talk">
+<article id="q1"><h2 class="ask" tabindex="-1">How did the factory do overall?</h2><div class="reply"><ul class="steps" aria-label="Tools Claude used"><li><details><summary>Read the summary of the whole run <code>get_run_summary</code></summary><pre tabindex="0">get_run_summary()
+
+{
+ &quot;days_run&quot;: 10.0,
+ &quot;lots_started&quot;: 320,
+ &quot;shipped&quot;: 238,
+ &quot;late&quot;: 1,
+ &quot;late_percent&quot;: 0.4,
+ &quot;scrapped&quot;: 18,
+ &quot;still_in_factory&quot;: 64,
+ &quot;average_days_to_finish&quot;: {
+  &quot;normal&quot;: 1.68,
+  &quot;hot&quot;: 1.62
+ },
+ &quot;breakdowns&quot;: 271,
+ &quot;maintenance_done&quot;: 51,
+ &quot;hours_ready_tools_waited_for_people&quot;: {
+  &quot;day&quot;: 0.2,
+  &quot;night&quot;: 16.6,
+  &quot;shift_changes&quot;: 193.1
+ },
+ &quot;by_product&quot;: [
+  {
+   &quot;product&quot;: &quot;Bluebird&quot;,
+   &quot;steps&quot;: 48,
+   &quot;shipped&quot;: 140,
+   &quot;scrapped&quot;: 5
+  },
+  {
+   &quot;product&quot;: &quot;Marigold&quot;,
+   &quot;steps&quot;: 66,
+   &quot;shipped&quot;: 85,
+   &quot;scrapped&quot;: 5
+  },
+  {
+   &quot;product&quot;: &quot;Thistle&quot;,
+   &quot;steps&quot;: 189,
+   &quot;shipped&quot;: 13,
+   &quot;scrapped&quot;: 8
+  }
+ ]
+}</pre></details></li></ul><p class="busy" hidden>Reading the results…</p><div class="answer"><p><strong>Well on delivery, less well on scrap.</strong> In 10 days the factory started 320 lots. It shipped 238, and only 1 of those was late. Another 64 are still being made.</p>
+<ul><li><strong>Scrap:</strong> 18 lots were lost. Thistle, the hardest product, lost 8 lots and shipped 13.</li>
+<li><strong>Trouble:</strong> tools broke down 271 times and stopped 51 times for maintenance.</li>
+<li><strong>People:</strong> ready tools stood waiting for someone to load them for 193.1 hours during shift changes, against 16.8 hours in the rest of the run.</li></ul></div></div></article>
+<article id="q2"><h2 class="ask" tabindex="-1">Did every product keep to its schedule?</h2><div class="reply"><ul class="steps" aria-label="Tools Claude used"><li><details><summary>Compared deliveries with the schedule <code>get_performance_against_schedule</code></summary><pre tabindex="0">get_performance_against_schedule()
+
+{
+ &quot;from_day&quot;: 1,
+ &quot;to_day&quot;: 10,
+ &quot;volume_percent&quot;: 138.2,
+ &quot;products&quot;: [
+  {
+   &quot;product&quot;: &quot;Bluebird&quot;,
+   &quot;scheduled_units&quot;: 265000,
+   &quot;shipped_units&quot;: 350000,
+   &quot;percent&quot;: 132.1,
+   &quot;met&quot;: true
+  },
+  {
+   &quot;product&quot;: &quot;Marigold&quot;,
+   &quot;scheduled_units&quot;: 90000,
+   &quot;shipped_units&quot;: 127500,
+   &quot;percent&quot;: 141.7,
+   &quot;met&quot;: true
+  },
+  {
+   &quot;product&quot;: &quot;Thistle&quot;,
+   &quot;scheduled_units&quot;: 0,
+   &quot;shipped_units&quot;: 13000,
+   &quot;percent&quot;: null,
+   &quot;met&quot;: null
+  }
+ ]
+}</pre></details></li></ul><p class="busy" hidden>Reading the results…</p><div class="answer"><p><strong>Yes, so far.</strong> Both products that were due had shipped more than their schedule by day 10.</p>
+<table><thead><tr><th>Product</th><th>Units due</th><th>Units shipped</th><th>Of schedule</th></tr></thead><tbody><tr><td>Bluebird</td><td>265,000</td><td>350,000</td><td>132.1%</td></tr><tr><td>Marigold</td><td>90,000</td><td>127,500</td><td>141.7%</td></tr><tr><td>Thistle</td><td>0</td><td>13,000</td><td>None due yet</td></tr></tbody></table>
+<p>Thistle takes longest to make, so none of it was due yet. This covers only the first 10 days of a quarter, which is too early to say how the quarter will end.</p></div></div></article>
+<article id="q3"><h2 class="ask" tabindex="-1">Where are lots piling up?</h2><div class="reply"><ul class="steps" aria-label="Tools Claude used"><li><details><summary>Counted the lots at each step <code>get_wip_by_operation</code></summary><pre tabindex="0">get_wip_by_operation()
+
+{
+ &quot;now_h&quot;: 240.0,
+ &quot;lots_in_factory&quot;: 64,
+ &quot;steps&quot;: [
+  {
+   &quot;step_name&quot;: &quot;Expose pattern&quot;,
+   &quot;layer&quot;: 5,
+   &quot;tool_group&quot;: &quot;Exposure&quot;,
+   &quot;total&quot;: 4,
+   &quot;by_state&quot;: {
+    &quot;running&quot;: 4
+   },
+   &quot;lots&quot;: [
+    &quot;LOT-279&quot;,
+    &quot;LOT-285&quot;,
+    &quot;LOT-286&quot;,
+    &quot;LOT-290&quot;
+   ]
+  }
+ ]
+}</pre></details></li><li><details><summary>Checked every tool and its queue <code>get_tool_status</code></summary><pre tabindex="0">get_tool_status()
+
+{
+ &quot;now_h&quot;: 240.0,
+ &quot;crew&quot;: &quot;Night shift, meal breaks: 24 people&quot;,
+ &quot;tools_down&quot;: [
+  {
+   &quot;tool&quot;: &quot;Deposition 11&quot;,
+   &quot;state&quot;: &quot;down&quot;,
+   &quot;lot&quot;: &quot;LOT-276&quot;,
+   &quot;down_since_h&quot;: 239.66
+  },
+  {
+   &quot;tool&quot;: &quot;Exposure 2&quot;,
+   &quot;state&quot;: &quot;down&quot;,
+   &quot;lot&quot;: &quot;LOT-310&quot;,
+   &quot;down_since_h&quot;: 239.86
+  },
+  {
+   &quot;tool&quot;: &quot;Exposure 6&quot;,
+   &quot;state&quot;: &quot;down&quot;,
+   &quot;lot&quot;: &quot;LOT-279&quot;,
+   &quot;down_since_h&quot;: 234.47
+  }
+ ],
+ &quot;lots_waiting&quot;: {
+  &quot;Coating&quot;: [
+   &quot;LOT-282&quot;
+  ],
+  &quot;Exposure&quot;: [
+   &quot;LOT-317&quot;
+  ]
+ }
+}</pre></details></li></ul><p class="busy" hidden>Reading the results…</p><div class="answer"><p><strong>Nowhere, at the end of the recording.</strong> Of the 64 lots in the factory, only 2 are waiting for a tool.</p>
+<ul><li>58 are on a tool, though 3 of those tools are broken, so their lots are stuck until the repair.</li>
+<li>4 are on hold after a failed check.</li>
+<li>2 are waiting: LOT-317 for Exposure and LOT-282 for Coating.</li></ul>
+<p>The place to watch is Exposure, where 2 of the 10 tools are down. The fullest step is there too: 4 lots are at “Expose pattern” on layer 5. One of them, LOT-279, has been stuck on Exposure 6 for 5.5 hours.</p></div></div></article>
+<article id="q4"><h2 class="ask" tabindex="-1">Which lots are most at risk of finishing late, and why?</h2><div class="reply"><ul class="steps" aria-label="Tools Claude used"><li><details><summary>Scored the late risk of every unfinished lot <code>get_late_risk</code></summary><pre tabindex="0">get_late_risk(limit=5)
+
+{
+ &quot;at_h&quot;: 240.0,
+ &quot;unfinished_lots&quot;: 64,
+ &quot;already_late&quot;: 0,
+ &quot;expected_late&quot;: 0.7,
+ &quot;lots&quot;: [
+  {
+   &quot;lot&quot;: &quot;LOT-292&quot;,
+   &quot;product&quot;: &quot;Thistle&quot;,
+   &quot;risk_percent&quot;: 14,
+   &quot;reasons&quot;: [
+    &quot;96.2 h of processing left and 170.0 h until it is due: only 73.7 h to spare&quot;,
+    &quot;It is on hold after a failed check, for 5.9 h so far&quot;
+   ]
+  },
+  {
+   &quot;lot&quot;: &quot;LOT-306&quot;,
+   &quot;product&quot;: &quot;Thistle&quot;,
+   &quot;risk_percent&quot;: 11,
+   &quot;reasons&quot;: [
+    &quot;97.8 h of processing left and 181.5 h until it is due: only 83.7 h to spare&quot;,
+    &quot;It is on hold after a failed check, for 3.6 h so far&quot;
+   ]
+  },
+  {
+   &quot;lot&quot;: &quot;LOT-302&quot;,
+   &quot;product&quot;: &quot;Marigold&quot;,
+   &quot;risk_percent&quot;: 4,
+   &quot;reasons&quot;: [
+    &quot;23.9 h of processing left and 40.5 h until it is due: only 16.6 h to spare&quot;
+   ]
+  },
+  {
+   &quot;lot&quot;: &quot;LOT-315&quot;,
+   &quot;product&quot;: &quot;Thistle&quot;,
+   &quot;risk_percent&quot;: 4,
+   &quot;reasons&quot;: [
+    &quot;100.7 h of processing left and 168.2 h until it is due: only 67.5 h to spare&quot;
+   ]
+  },
+  {
+   &quot;lot&quot;: &quot;LOT-238&quot;,
+   &quot;product&quot;: &quot;Marigold&quot;,
+   &quot;risk_percent&quot;: 3,
+   &quot;reasons&quot;: [
+    &quot;6.3 h of processing left and 11.3 h until it is due: only 5.0 h to spare&quot;
+   ]
+  }
+ ]
+}</pre></details></li><li><details><summary>Looked up LOT-292 <code>get_lot</code></summary><pre tabindex="0">get_lot(lot=&quot;LOT-292&quot;)
+
+{
+ &quot;lot&quot;: &quot;LOT-292&quot;,
+ &quot;product&quot;: &quot;Thistle&quot;,
+ &quot;state&quot;: &quot;on_hold&quot;,
+ &quot;step&quot;: 15,
+ &quot;steps_in_route&quot;: 189,
+ &quot;step_name&quot;: &quot;Check pattern&quot;,
+ &quot;due_h&quot;: 409.99,
+ &quot;hours_in_factory&quot;: 21.81,
+ &quot;hours_allowed&quot;: 191.8,
+ &quot;time_spent&quot;: {
+  &quot;processing&quot;: 8.25,
+  &quot;waiting&quot;: 0.44,
+  &quot;waiting_for_a_person&quot;: 0.08,
+  &quot;on_hold&quot;: 5.87,
+  &quot;stuck_on_broken_tool&quot;: 7.17,
+  &quot;repeated_processing&quot;: 0.0
+ },
+ &quot;holds&quot;: [
+  {
+   &quot;step_name&quot;: &quot;Check pattern&quot;,
+   &quot;reason&quot;: &quot;Check pattern failed&quot;,
+   &quot;start_h&quot;: 234.13,
+   &quot;end_h&quot;: null,
+   &quot;outcome&quot;: &quot;still on hold&quot;
+  }
+ ]
+}</pre></details></li></ul><p class="busy" hidden>Reading the results…</p><div class="answer"><p><strong>LOT-292 and LOT-306, but neither is likely to be late.</strong> Both are Thistle lots on hold after a failed check, and time on hold uses up their spare time.</p>
+<table><thead><tr><th>Lot</th><th>Risk</th><th>Work left</th><th>Time left</th><th>On hold</th></tr></thead><tbody><tr><td>LOT-292</td><td>14%</td><td>96.2 h</td><td>170.0 h</td><td>5.9 h</td></tr><tr><td>LOT-306</td><td>11%</td><td>97.8 h</td><td>181.5 h</td><td>3.6 h</td></tr></tbody></table>
+<p>LOT-292 has also lost 7.2 hours on a broken tool. It has done 14 of its 189 steps, so there is a lot of time for more to go wrong.</p>
+<p>Every other lot is at 4% or less, and none is late yet. Across all 64 unfinished lots, the score expects about 0.7 to finish late. These are estimates, and they assume the lot is not scrapped.</p></div></div></article>
+<article id="q5"><h2 class="ask" tabindex="-1">One lot shipped late. What went wrong?</h2><div class="reply"><ul class="steps" aria-label="Tools Claude used"><li><details><summary>Listed the lots that were late <code>list_lots</code></summary><pre tabindex="0">list_lots(late_only=true)
+
+{
+ &quot;matching&quot;: 1,
+ &quot;lots&quot;: [
+  {
+   &quot;lot&quot;: &quot;LOT-107&quot;,
+   &quot;product&quot;: &quot;Bluebird&quot;,
+   &quot;due_h&quot;: 122.75,
+   &quot;ended_h&quot;: 138.19,
+   &quot;hours_late&quot;: 15.44
+  }
+ ]
+}</pre></details></li><li><details><summary>Looked up LOT-107 <code>get_lot</code></summary><pre tabindex="0">get_lot(lot=&quot;LOT-107&quot;)
+
+{
+ &quot;lot&quot;: &quot;LOT-107&quot;,
+ &quot;product&quot;: &quot;Bluebird&quot;,
+ &quot;released_h&quot;: 80.05,
+ &quot;due_h&quot;: 122.75,
+ &quot;ended_h&quot;: 138.19,
+ &quot;hours_late&quot;: 15.44,
+ &quot;hours_in_factory&quot;: 58.13,
+ &quot;hours_allowed&quot;: 42.7,
+ &quot;time_spent&quot;: {
+  &quot;processing&quot;: 26.17,
+  &quot;waiting&quot;: 0.26,
+  &quot;waiting_for_a_person&quot;: 0.76,
+  &quot;on_hold&quot;: 7.1,
+  &quot;stuck_on_broken_tool&quot;: 22.35,
+  &quot;repeated_processing&quot;: 1.5
+ },
+ &quot;holds&quot;: [
+  {
+   &quot;step_name&quot;: &quot;Check pattern&quot;,
+   &quot;reason&quot;: &quot;Check pattern failed&quot;,
+   &quot;start_h&quot;: 114.06,
+   &quot;end_h&quot;: 121.15,
+   &quot;outcome&quot;: &quot;rework&quot;
+  }
+ ]
+}</pre></details></li><li><details><summary>Read everything that happened to LOT-107 <code>get_lot_history</code></summary><pre tabindex="0">get_lot_history(lot=&quot;LOT-107&quot;)
+
+{
+ &quot;total_events&quot;: 162,
+ &quot;events&quot;: [
+  {
+   &quot;at_h&quot;: 80.05,
+   &quot;event&quot;: &quot;release&quot;
+  },
+  {
+   &quot;at_h&quot;: 81.75,
+   &quot;event&quot;: &quot;tool_down&quot;,
+   &quot;step&quot;: 3,
+   &quot;step_name&quot;: &quot;Check film&quot;,
+   &quot;tool&quot;: &quot;Measuring 11&quot;
+  },
+  {
+   &quot;at_h&quot;: 99.35,
+   &quot;event&quot;: &quot;tool_up&quot;,
+   &quot;step&quot;: 3,
+   &quot;step_name&quot;: &quot;Check film&quot;,
+   &quot;tool&quot;: &quot;Measuring 11&quot;
+  },
+  {
+   &quot;at_h&quot;: 107.63,
+   &quot;event&quot;: &quot;tool_down&quot;,
+   &quot;step&quot;: 19,
+   &quot;step_name&quot;: &quot;Clean&quot;,
+   &quot;tool&quot;: &quot;Cleaning 11&quot;
+  },
+  {
+   &quot;at_h&quot;: 110.85,
+   &quot;event&quot;: &quot;tool_up&quot;,
+   &quot;step&quot;: 19,
+   &quot;step_name&quot;: &quot;Clean&quot;,
+   &quot;tool&quot;: &quot;Cleaning 11&quot;
+  },
+  {
+   &quot;at_h&quot;: 114.06,
+   &quot;event&quot;: &quot;hold&quot;,
+   &quot;step&quot;: 24,
+   &quot;step_name&quot;: &quot;Check pattern&quot;,
+   &quot;detail&quot;: &quot;Check pattern failed&quot;
+  },
+  {
+   &quot;at_h&quot;: 121.15,
+   &quot;event&quot;: &quot;hold_end&quot;,
+   &quot;step&quot;: 24,
+   &quot;step_name&quot;: &quot;Check pattern&quot;,
+   &quot;detail&quot;: &quot;rework&quot;
+  },
+  {
+   &quot;at_h&quot;: 126.76,
+   &quot;event&quot;: &quot;tool_down&quot;,
+   &quot;step&quot;: 31,
+   &quot;step_name&quot;: &quot;Coat resist&quot;,
+   &quot;tool&quot;: &quot;Coating 3&quot;
+  },
+  {
+   &quot;at_h&quot;: 128.28,
+   &quot;event&quot;: &quot;tool_up&quot;,
+   &quot;step&quot;: 31,
+   &quot;step_name&quot;: &quot;Coat resist&quot;,
+   &quot;tool&quot;: &quot;Coating 3&quot;
+  },
+  {
+   &quot;at_h&quot;: 138.19,
+   &quot;event&quot;: &quot;complete&quot;,
+   &quot;step&quot;: 48,
+   &quot;step_name&quot;: &quot;Ship&quot;
+  }
+ ]
+}</pre></details></li></ul><p class="busy" hidden>Reading the results…</p><div class="answer"><p><strong>A broken measuring tool.</strong> LOT-107, a Bluebird lot, shipped 15.4 hours late. It spent 22.4 of its 58.1 hours stuck on broken tools.</p>
+<table><thead><tr><th>When</th><th>What happened</th><th>Time lost</th></tr></thead><tbody><tr><td>Day 4, 09:45</td><td>Measuring 11 broke down with the lot on it</td><td>17.6 h</td></tr><tr><td>Day 5, 11:38</td><td>Cleaning 11 broke down with the lot on it</td><td>3.2 h</td></tr><tr><td>Day 5, 18:04</td><td>Failed a pattern check and went on hold, then repeated steps</td><td>7.1 h</td></tr><tr><td>Day 6, 06:46</td><td>Coating 3 broke down with the lot on it</td><td>1.5 h</td></tr></tbody></table>
+<p>The first breakdown alone cost 17.6 hours, more than the 15.4 hours it was late. Without it, the lot would probably have shipped on time. Queues were not the problem: it waited only about 1 hour in total for tools and people.</p>
+<p class="tip">To see it happen, open the <a href="./">big factory</a>, move the slider to Day 4, 09:45 and look for the tile B107.</p></div></div></article>
+<article id="q6"><h2 class="ask" tabindex="-1">Could you have warned us that LOT-107 would be late?</h2><div class="reply"><ul class="steps" aria-label="Tools Claude used"><li><details><summary>Scored the late risk of LOT-107 at Day 4, 09:00 <code>get_late_risk</code></summary><pre tabindex="0">get_late_risk(lot=&quot;LOT-107&quot;, at_h=81)
+
+{
+ &quot;at_h&quot;: 81.0,
+ &quot;lots&quot;: [
+  {
+   &quot;lot&quot;: &quot;LOT-107&quot;,
+   &quot;step_name&quot;: &quot;Deposit film&quot;,
+   &quot;hours_until_due&quot;: 41.75,
+   &quot;risk_percent&quot;: 4,
+   &quot;reasons&quot;: [
+    &quot;25.2 h of processing left and 41.8 h until it is due: only 16.5 h to spare&quot;
+   ]
+  }
+ ]
+}</pre></details></li><li><details><summary>Scored the late risk of LOT-107 at Day 4, 12:00 <code>get_late_risk</code></summary><pre tabindex="0">get_late_risk(lot=&quot;LOT-107&quot;, at_h=84)
+
+{
+ &quot;at_h&quot;: 84.0,
+ &quot;lots&quot;: [
+  {
+   &quot;lot&quot;: &quot;LOT-107&quot;,
+   &quot;step_name&quot;: &quot;Check film&quot;,
+   &quot;hours_until_due&quot;: 38.75,
+   &quot;risk_percent&quot;: 14,
+   &quot;reasons&quot;: [
+    &quot;24.5 h of processing left and 38.8 h until it is due: only 14.3 h to spare&quot;,
+    &quot;It is stuck on a broken Measuring tool, down for 2.2 h so far&quot;
+   ]
+  }
+ ]
+}</pre></details></li><li><details><summary>Scored the late risk of LOT-107 at Day 4, 16:00 <code>get_late_risk</code></summary><pre tabindex="0">get_late_risk(lot=&quot;LOT-107&quot;, at_h=88)
+
+{
+ &quot;at_h&quot;: 88.0,
+ &quot;lots&quot;: [
+  {
+   &quot;lot&quot;: &quot;LOT-107&quot;,
+   &quot;step_name&quot;: &quot;Check film&quot;,
+   &quot;hours_until_due&quot;: 34.75,
+   &quot;risk_percent&quot;: 24,
+   &quot;reasons&quot;: [
+    &quot;24.5 h of processing left and 34.8 h until it is due: only 10.3 h to spare&quot;,
+    &quot;It is stuck on a broken Measuring tool, down for 6.2 h so far&quot;
+   ]
+  }
+ ]
+}</pre></details></li><li><details><summary>Scored the late risk of LOT-107 at Day 4, 20:00 <code>get_late_risk</code></summary><pre tabindex="0">get_late_risk(lot=&quot;LOT-107&quot;, at_h=92)
+
+{
+ &quot;at_h&quot;: 92.0,
+ &quot;lots&quot;: [
+  {
+   &quot;lot&quot;: &quot;LOT-107&quot;,
+   &quot;step_name&quot;: &quot;Check film&quot;,
+   &quot;hours_until_due&quot;: 30.75,
+   &quot;risk_percent&quot;: 44,
+   &quot;reasons&quot;: [
+    &quot;24.5 h of processing left and 30.8 h until it is due: only 6.3 h to spare&quot;,
+    &quot;It is stuck on a broken Measuring tool, down for 10.2 h so far&quot;,
+    &quot;At recent waits it would spend about 1.6 h more waiting, with 6.3 h to spare; the longest is Exposure at 5 min a visit&quot;
+   ]
+  }
+ ]
+}</pre></details></li><li><details><summary>Scored the late risk of LOT-107 at Day 5, 00:00 <code>get_late_risk</code></summary><pre tabindex="0">get_late_risk(lot=&quot;LOT-107&quot;, at_h=96)
+
+{
+ &quot;at_h&quot;: 96.0,
+ &quot;lots&quot;: [
+  {
+   &quot;lot&quot;: &quot;LOT-107&quot;,
+   &quot;step_name&quot;: &quot;Check film&quot;,
+   &quot;hours_until_due&quot;: 26.75,
+   &quot;risk_percent&quot;: 64,
+   &quot;reasons&quot;: [
+    &quot;24.5 h of processing left and 26.8 h until it is due: only 2.3 h to spare&quot;,
+    &quot;It is stuck on a broken Measuring tool, down for 14.2 h so far&quot;,
+    &quot;At recent waits it would spend about 0.4 h more waiting, with 2.3 h to spare; the longest is Etching at 2 min a visit&quot;
+   ]
+  }
+ ]
+}</pre></details></li><li><details><summary>Scored the late risk of LOT-107 at Day 5, 03:30 <code>get_late_risk</code></summary><pre tabindex="0">get_late_risk(lot=&quot;LOT-107&quot;, at_h=99.5)
+
+{
+ &quot;at_h&quot;: 99.5,
+ &quot;lots&quot;: [
+  {
+   &quot;lot&quot;: &quot;LOT-107&quot;,
+   &quot;step_name&quot;: &quot;Coat resist&quot;,
+   &quot;hours_until_due&quot;: 23.25,
+   &quot;risk_percent&quot;: 100,
+   &quot;reasons&quot;: [
+    &quot;24.3 h of processing left and 23.2 h until it is due, so it cannot finish on time&quot;,
+    &quot;At recent waits it would spend about 0.3 h more waiting, with nothing to spare; the longest is Coating at 3 min a visit&quot;
+   ]
+  }
+ ]
+}</pre></details></li></ul><p class="busy" hidden>Reading the results…</p><div class="answer"><p><strong>Yes, more than a day before it was due.</strong> I asked for the score at 6 moments in the past. Each time it uses only what had happened by then.</p>
+<table><thead><tr><th>Moment</th><th>Late risk</th><th>Time to spare</th></tr></thead><tbody><tr><td>Day 4, 09:00</td><td>4%</td><td>16.5 h</td></tr><tr><td>Day 4, 12:00</td><td>14%</td><td>14.3 h</td></tr><tr><td>Day 4, 16:00</td><td>24%</td><td>10.3 h</td></tr><tr><td>Day 4, 20:00</td><td>44%</td><td>6.3 h</td></tr><tr><td>Day 5, 00:00</td><td>64%</td><td>2.3 h</td></tr><tr><td>Day 5, 03:30</td><td>100%</td><td>None</td></tr></tbody></table>
+<p>The risk rose while LOT-107 sat on the broken measuring tool. By Day 5, 00:00 it was 64%, with 27 hours left until the lot was due. By Day 5, 03:30 there was more work left than time.</p>
+<p>I picked this lot because we already know it was late. It shows how the score works, not how often it is right.</p></div></div></article>
+</div>
+<section id="more" hidden><h2 id="prompt">Pick a question</h2><div id="list"></div><button id="again" hidden>Start again</button></section>
+<p id="say" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p></main>
+<section class="about"><h2>How this was made</h2>
+<p>The questions are about the same 10 days you can watch in the big factory, so you can check the answers there. “Now” means the end of that recording. Lot 107 is called LOT-107 here and B107 there.</p>
+<p>Claude reads the factory’s database through the MCP server. MCP, the Model Context Protocol, is an open standard for connecting AI agents to data and tools. This server’s tools can only look things up, so Claude can’t change the factory. It wrote each answer from what the tools returned. The data shown under each tool is an excerpt, and the pauses are added for the replay.</p>
+<p>The late risk is a separate statistical score that Claude looks up. It was fitted on other runs of this made-up factory.</p>
+<p><strong>The MCP server’s code is coming soon.</strong> The simulator itself is already free and open source: <a href="https://github.com/msolanoo/mes-simulator">get the MES simulator on GitHub</a>. That download doesn’t include the MCP server or the late-risk score.</p></section>
+<footer>Author: Mario Solano made with Claude</footer>
+<script>
+// Without JavaScript the whole conversation is simply shown.
+const $=i=>document.getElementById(i),all=[...document.querySelectorAll("article")],calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
+let turn=0;
+function start(){
+ turn++;$("list").replaceChildren();$("again").hidden=true;$("prompt").textContent="Pick a question";$("more").hidden=false;$("say").textContent="";
+ for(const a of all){a.hidden=true;a.querySelectorAll("details").forEach(d=>d.open=false);
+  const b=document.createElement("button");b.textContent=a.querySelector(".ask").textContent;b.onclick=()=>show(a,b);$("list").append(b)}
+}
+async function show(a,b){
+ const mine=++turn,steps=[...a.querySelectorAll(".steps li")],busy=a.querySelector(".busy"),answer=a.querySelector(".answer");
+ // finish any answer that is still appearing
+ for(const x of $("talk").querySelectorAll("article:not([hidden])")){x.querySelectorAll(".steps li,.answer").forEach(e=>e.hidden=false);x.querySelector(".busy").hidden=true}
+ b.remove();$("talk").append(a);a.hidden=false;answer.hidden=true;busy.hidden=false;steps.forEach(s=>s.hidden=true);
+ $("prompt").textContent=$("list").children.length?"Ask something else":"That was the last question";$("again").hidden=!!$("list").children.length;
+ a.querySelector(".ask").focus({preventScroll:true});a.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
+ for(const s of steps){await wait(steps.length>3?350:700);if(mine!=turn)return;s.hidden=false}
+ await wait(900);if(mine!=turn)return;busy.hidden=true;answer.hidden=false;$("say").textContent="Answer ready";
+}
+$("again").onclick=()=>{start();$("list").firstChild.focus();scrollTo(0,0)};
+start();
+</script></html>
